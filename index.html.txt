@@ -1,0 +1,66 @@
+
+"""
+Gold & Crypto Trading Bot (Backtest + Live Trading Skeleton)
+===========================================================
+
+✅ Features
+- Simple, readable single-file bot using pandas/numpy
+- Works with crypto via ccxt (e.g., Binance). Gold (XAUUSD) via yfinance for data/backtesting; live trading for gold left as paper trading stub
+- SMA crossover + RSI filter strategy (configurable)
+- ATR-based stop loss & take profit
+- Position sizing by % account risk
+- Backtesting engine with metrics & equity curve CSV export
+- Live trading loop (dry-run paper mode by default)
+
+⚠️ Important
+- Educational example. Not financial advice. Test thoroughly on paper first.
+- Live trading needs API keys, fees, slippage, and edge cases handled carefully.
+
+Requirements
+------------
+python -m pip install ccxt pandas numpy yfinance
+
+Quick Start
+-----------
+1) Backtest crypto (e.g., BTC/USDT) and gold (XAUUSD):
+python gold_crypto_trading_bot.py --mode backtest --symbols BTC/USDT XAUUSD --start 2022-01-01 --end 2024-12-31 --tf 1h
+
+2) Live paper trade BTC/USDT on Binance:
+export EXCHANGE=binance
+export API_KEY=your_key
+export API_SECRET=your_secret
+python gold_crypto_trading_bot.py --mode live --symbols BTC/USDT --tf 15m --dry-run
+
+3) Export results
+Outputs: backtest_results.csv, trades.csv, equity_curve.csv
+
+"""
+from __future__ import annotations
+import os
+import time
+import math
+import json
+import argparse
+from dataclasses import dataclass, asdict
+from typing import List, Dict, Optional, Tuple
+
+import numpy as np
+import pandas as pd
+
+# Optional imports. We'll try to import and only enable features if present.
+try:
+import ccxt # for crypto exchange access
+HAS_CCXT = True
+except Exception:
+ccxt = None
+HAS_CCXT = False
+
+try:
+import yfinance as yf # for gold & general history
+HAS_YF = True
+except Exception:
+yf = None
+HAS_YF = False
+
+
+# -----------------------------
